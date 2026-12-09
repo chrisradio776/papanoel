@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Papá Noel te responde la carta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&family=Dancing+Script:wght@700&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="kiosco.css">
+</head>
+<body data-p="inicio">
+<div id="fondo" aria-hidden="true">
+  <img class="fondo-blur" src="fondo.jpg" alt="">
+  <video id="fondo-video" src="santa.mp4" poster="santa_poster.jpg" autoplay muted loop playsinline></video>
+  <div class="velo"></div>
+  <div id="nieve"></div>
+  <div class="piso-nieve"></div>
+</div>
+
+<!-- Holly reutilizable -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="acebo">
+      <path d="M40 50 C20 20 0 30 4 10 C14 18 22 8 30 16 C34 4 46 6 44 20 C56 14 62 24 52 32 C62 40 54 52 40 50Z" fill="#2f7a3a" stroke="#1d5226" stroke-width="2"/>
+      <path d="M44 50 C66 28 86 40 86 18 C76 24 68 14 60 22 C58 10 46 10 48 24 C36 20 32 30 42 38 C34 46 40 54 44 50Z" fill="#3b8c45" stroke="#1d5226" stroke-width="2"/>
+      <circle cx="38" cy="50" r="8" fill="#d0182c"/><circle cx="50" cy="54" r="8" fill="#e0283f"/><circle cx="44" cy="42" r="7" fill="#b3122e"/>
+      <circle cx="35" cy="47" r="2.5" fill="#fff8"/><circle cx="47" cy="51" r="2.5" fill="#fff8"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="marca"><img src="/logo.png" alt="Annuar Shopping"></div>
+
+<main>
+  <!-- 1. INICIO (como el afiche) -->
+  <section id="p-inicio" class="pantalla activa">
+    <div class="cartel">
+      <i class="soga izq"></i><i class="soga der"></i>
+      <div class="tabla">
+        <svg class="acebo izq" viewBox="0 0 90 64"><use href="#acebo"/></svg>
+        <svg class="acebo der" viewBox="0 0 90 64"><use href="#acebo"/></svg>
+        <h1 class="titulo">Papá Noel</h1>
+        <p class="subtitulo">te responde la carta</p>
+        <div class="adorno"><i></i><b>★</b><i></i></div>
+      </div>
+    </div>
+    <div class="espacio"></div>
+    <button class="boton grande" data-ir="nombre"><span class="destello">✦</span>¡Escribile a Papá Noel!<span class="destello">✦</span></button>
+  </section>
+
+  <!-- 2. NOMBRE -->
+  <section id="p-nombre" class="pantalla">
+    <h2 class="plaquita">¿Cómo te llamás?</h2>
+    <div class="campo papel" id="campo-nombre"></div>
+    <p class="ayuda">Solo tu nombre 😊</p>
+    <div class="teclado" data-campo="nombre" data-max="20" data-simple="1"></div>
+    <div class="fila-botones"><button class="boton secundario" data-ir="inicio">Volver</button><button class="boton" id="ok-nombre">Listo ✔</button></div>
+  </section>
+
+  <!-- 3. CÓMO ESCRIBIR -->
+  <section id="p-modo" class="pantalla">
+    <h2 class="plaquita">¡Hola, <span class="nom"></span>!<br><small>¿Cómo querés hacer tu carta?</small></h2>
+    <div class="opciones">
+      <button class="opcion papel" data-ir="dictar"><span>🎤</span>Contale con tu voz</button>
+      <button class="opcion papel" data-ir="escribir"><span>✏️</span>Escribila</button>
+      <button class="opcion papel" data-ir="dibujos"><span>🎁</span>Elegí con dibujos</button>
+    </div>
+    <div class="fila-botones"><button class="boton secundario" data-ir="nombre">Volver</button></div>
+  </section>
+
+  <!-- 3a. DICTAR -->
+  <section id="p-dictar" class="pantalla">
+    <h2 class="plaquita">Contale a Papá Noel qué querés</h2>
+    <div class="carta-papel papel" id="texto-dictado"><span class="placeholder">Acá va a aparecer lo que digas…</span></div>
+    <button class="microfono" id="mic"><span>🎤</span><b>Mantené apretado y hablá</b></button>
+    <div class="fila-botones"><button class="boton secundario" data-ir="modo">Volver</button><button class="boton" id="ok-dictado" disabled>Enviar ✉️</button></div>
+  </section>
+
+  <!-- 3b. ESCRIBIR -->
+  <section id="p-escribir" class="pantalla">
+    <h2 class="plaquita">Escribile a Papá Noel</h2>
+    <div class="carta-papel papel" id="campo-carta"></div>
+    <div class="teclado" data-campo="carta" data-max="400"></div>
+    <div class="fila-botones"><button class="boton secundario" data-ir="modo">Volver</button><button class="boton" id="ok-escrito">Enviar ✉️</button></div>
+  </section>
+
+  <!-- 3c. DIBUJOS -->
+  <section id="p-dibujos" class="pantalla">
+    <h2 class="plaquita">Elegí hasta 3 regalos</h2>
+    <div class="grilla-regalos" id="grilla"></div>
+    <div class="fila-botones"><button class="boton secundario" data-ir="modo">Volver</button><button class="boton" id="ok-dibujos" disabled>Enviar ✉️</button></div>
+  </section>
+
+  <!-- 4. ENVÍO -->
+  <section id="p-envio" class="pantalla">
+    <h2 class="plaquita">¡Allá va tu carta al Polo Norte!</h2>
+    <div class="escena-sobre">
+      <div class="sobre"><div class="sobre-tapa"></div><div class="carta-mini">Querido Papá Noel…</div><div class="sobre-frente"><span class="estampilla">🎄</span></div></div>
+    </div>
+  </section>
+
+  <!-- 5. QR (modo normal) -->
+  <section id="p-qr" class="pantalla">
+    <h2 class="plaquita">¡Listo, <span class="nom"></span>!<br><small>Tu carta llegó al Polo Norte 🎄</small></h2>
+    <div class="caja-qr papel">
+      <p class="para-padres">Papá / mamá:<br><b>escaneá para recibir la respuesta de Papá Noel por WhatsApp</b></p>
+      <div id="qr"></div>
+      <p class="codigo">Código: <b id="codigo"></b></p>
+    </div>
+    <p class="legal">Al escribirnos aceptás las <a href="/bases" target="_blank">bases y condiciones</a>.</p>
+    <button class="boton secundario" data-ir="inicio">Terminar</button>
+  </section>
+
+  <!-- 5b. DEMO: esperando y video -->
+  <section id="p-esperando" class="pantalla">
+    <h2 class="plaquita">Papá Noel está leyendo tu carta, <span class="nom"></span>…</h2>
+    <div class="ventana-santa"><video src="santa.mp4" poster="santa_poster.jpg" autoplay muted loop playsinline></video></div>
+    <div class="progreso"><div></div></div>
+    <p class="ayuda" id="msj-espera">Sus duendes están preparando la respuesta 🎅</p>
+  </section>
+  <section id="p-video" class="pantalla">
+    <video id="video" playsinline></video>
+    <button class="boton" data-ir="inicio">¡Gracias, Papá Noel!</button>
+  </section>
+</main>
+<script src="kiosco.js"></script>
+</body>
+</html>

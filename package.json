@@ -1,0 +1,21 @@
+{
+  "name": "papanoel-responde",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "comparar-lipsync": "node scripts/comparar-lipsync.js",
+    "prueba": "node scripts/prueba-3-cartas.js",
+    "assets-provisorios": "node scripts/assets-provisorios.js"
+  },
+  "dependencies": {
+    "@fal-ai/client": "^1.11.0",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.5",
+    "qrcode": "^1.5.4"
+  }
+}

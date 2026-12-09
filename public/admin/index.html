@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Papá Noel te responde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --rojo:#b3121f; --rojo2:#8c0d17; --oro:#d9a441; --crema:#fbf5ea; --tinta:#2b1d14; --gris:#7a6a5c; --verde:#1f5a3a; --borde:#e8dcc8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Nunito, system-ui, sans-serif; background:var(--crema); color:var(--tinta); }
+  header { background:linear-gradient(90deg,var(--rojo2),var(--rojo)); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; border-bottom:4px solid var(--oro); }
+  header h1 { font-family:Fraunces, serif; font-size:22px; margin:0; flex:1; }
+  header img { height:34px; background:#fff; border-radius:8px; padding:3px 8px; }
+  nav { display:flex; gap:6px; padding:12px 22px 0; flex-wrap:wrap; }
+  nav button { border:1px solid var(--borde); background:#fff; padding:9px 16px; border-radius:10px 10px 0 0; font:inherit; font-weight:800; cursor:pointer; color:var(--gris); }
+  nav button.activo { background:var(--rojo); color:#fff; border-color:var(--rojo); }
+  main { padding:18px 22px 60px; max-width:1300px; }
+  .tarjetas { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+  .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px 16px; }
+  .tarjeta b { display:block; font-size:28px; font-family:Fraunces, serif; }
+  .tarjeta span { color:var(--gris); font-size:13px; font-weight:600; }
+  .caja { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:16px; margin-bottom:16px; }
+  h2 { font-family:Fraunces, serif; margin:4px 0 12px; font-size:20px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--borde); vertical-align:top; }
+  th { color:var(--gris); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  tr.click:hover { background:#fff8ec; cursor:pointer; }
+  .btn { border:0; border-radius:10px; padding:9px 14px; font:inherit; font-weight:800; cursor:pointer; background:var(--rojo); color:#fff; }
+  .btn.sec { background:#efe5d3; color:var(--tinta); }
+  .btn.verde { background:var(--verde); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { font:inherit; padding:8px 10px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
+  textarea { width:100%; min-height:90px; }
+  .estado { display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:800; background:#eee; white-space:nowrap; }
+  .e-listo,.e-enviado { background:#dcf1e3; color:#145c33; }
+  .e-revision_manual { background:#fff0c9; color:#7a5200; }
+  .e-error { background:#fbd9d9; color:#8c0d17; }
+  .e-generando,.e-en_cola { background:#dbe9fb; color:#1d4f91; }
+  .e-descartada,.e-vencida { background:#eee; color:#777; }
+  .aviso { background:#fff0c9; border:1px solid #f0d27a; padding:12px 16px; border-radius:12px; margin-bottom:14px; font-weight:700; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .aviso.rojo { background:#fbd9d9; border-color:#e9a3a3; }
+  .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .revision { border:1px solid var(--borde); border-radius:14px; padding:14px; margin-bottom:12px; background:#fffdf8; }
+  .revision .carta { background:#fff; border-left:4px solid var(--oro); padding:8px 12px; margin:8px 0; white-space:pre-wrap; }
+  .chico { color:var(--gris); font-size:13px; }
+  .semaforo { font-weight:800; } .ok { color:#145c33; } .medio { color:#a06a00; } .mal { color:#b3121f; }
+  #login { max-width:360px; margin:12vh auto; text-align:center; }
+  #login input { width:100%; margin:12px 0; font-size:18px; }
+  dialog { border:0; border-radius:16px; padding:0; max-width:720px; width:94vw; }
+  dialog .dentro { padding:18px; }
+  video { width:100%; max-height:60vh; background:#000; border-radius:10px; }
+  .oculto { display:none !important; }
+</style>
+</head>
+<body>
+<div id="login" class="caja oculto">
+  <img src="/logo.png" alt="Annuar Shopping" style="width:200px">
+  <h2>Panel de Papá Noel</h2>
+  <form id="f-login"><input type="password" id="pass" placeholder="Contraseña" autocomplete="current-password" autofocus>
+  <button class="btn" style="width:100%">Entrar</button></form>
+  <p id="login-error" class="mal"></p>
+</div>
+
+<div id="app" class="oculto">
+  <header>
+    <img src="/logo.png" alt="Annuar Shopping">
+    <h1>🎅 Papá Noel te responde · Panel</h1>
+    <button class="btn sec" id="b-ensayo"></button>
+    <button class="btn sec" id="b-pausa"></button>
+    <button class="btn sec" id="b-salir">Salir</button>
+  </header>
+  <nav>
+    <button data-tab="resumen" class="activo">Resumen</button>
+    <button data-tab="revision">Revisión <span id="n-rev"></span></button>
+    <button data-tab="cartas">Cartas</button>
+    <button data-tab="saldos">Saldos y gastos</button>
+  </nav>
+  <main>
+    <div id="avisos"></div>
+
+    <section id="t-resumen">
+      <div class="tarjetas" id="contadores"></div>
+      <div class="caja"><h2>Saldos</h2><div id="mini-saldos"></div></div>
+    </section>
+
+    <section id="t-revision" class="oculto">
+      <p class="chico">Cartas con temas delicados. Revisá el guion, corregilo si hace falta y aprobalo (se genera el video y se manda), o rechazalo (al padre le llega un aviso amable).</p>
+      <div id="lista-rev"></div>
+    </section>
+
+    <section id="t-cartas" class="oculto">
+      <div class="fila">
+        <input id="buscar" placeholder="Buscar por nombre, código, texto o teléfono" style="flex:1;min-width:240px">
+        <select id="filtro">
+          <option value="">Todos los estados</option>
+          <option>esperando_padre</option><option>en_cola</option><option>generando</option><option>listo</option>
+          <option>enviado</option><option>revision_manual</option><option>descartada</option><option>vencida</option><option>error</option>
+        </select>
+        <a class="btn sec" href="/admin/api/telefonos.csv">⬇ Teléfonos (CSV)</a>
+      </div>
+      <div class="caja" style="padding:4px 8px;overflow:auto"><table id="tabla"></table></div>
+    </section>
+
+    <section id="t-saldos" class="oculto">
+      <div class="caja">
+        <h2>Saldos por proveedor</h2>
+        <p class="chico">fal.ai y ElevenLabs se actualizan solos cada hora. Anthropic y WhatsApp no informan el saldo: cuando recargues, escribí acá cuánto quedó.</p>
+        <div class="fila">Videos por día para calcular los días que alcanza:
+          <input id="vpd" type="number" min="1" style="width:90px"><button class="btn sec" id="b-vpd">Guardar</button>
+          <button class="btn sec" id="b-actualizar">↻ Consultar saldos ahora</button></div>
+        <div id="saldos"></div>
+      </div>
+      <div class="caja"><h2>Gasto</h2><div id="gastos"></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="detalle"><div class="dentro" id="detalle-cuerpo"></div></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const usd = (n) => 'US$ ' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fecha = (s) => s ? new Date(s).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const NOMBRES = { esperando_padre: 'Esperando WhatsApp', en_cola: 'En cola', generando: 'Generando', listo: 'Listo', enviado: 'Enviado',
+  revision_manual: 'Revisión', descartada: 'Descartada', vencida: 'Vencida', error: 'Error' };
+const chip = (e) => `<span class="estado e-${e}">${NOMBRES[e] || e}</span>`;
+let datos = null, tab = 'resumen';
+
+async function api(ruta, cuerpo) {
+  const r = await fetch('/admin/api' + ruta, cuerpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  if (r.status === 401 && ruta !== '/login') { mostrarLogin(); throw new Error('sesión'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function mostrarLogin() { $('#app').classList.add('oculto'); $('#login').classList.remove('oculto'); }
+$('#f-login').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api('/login', { password: $('#pass').value }); $('#login').classList.add('oculto'); $('#app').classList.remove('oculto'); refrescar(); }
+  catch (err) { $('#login-error').textContent = err.message; }
+};
+$('#b-salir').onclick = async () => { await api('/logout', {}); mostrarLogin(); };
+$('#b-ensayo').onclick = async () => {
+  if (datos.ensayo && !confirm('¿Apagar el modo ensayo? Cada carta va a generar un video real (unos US$ 2).')) return;
+  await api('/ensayo', { ensayo: !datos.ensayo }); refrescar();
+};
+$('#b-pausa').onclick = async () => { await api('/pausa', { pausa: !datos.pausa }); refrescar(); };
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('activo', x === b));
+  document.querySelectorAll('main section').forEach((s) => s.classList.toggle('oculto', s.id !== 't-' + tab));
+  refrescar();
+});
+
+function semaforo(d) {
+  if (!Number.isFinite(d)) return '<span class="semaforo">—</span>';
+  const c = d < 0.5 ? 'mal' : d < 2 ? 'medio' : 'ok';
+  return `<span class="semaforo ${c}">${d > 99 ? '+99' : d.toFixed(1)} días</span>`;
+}
+
+function pintarResumen() {
+  const d = datos, pe = d.porEstado;
+  const tarj = [
+    ['Cartas hoy', d.hoy.cartas], ['Pedidas por WhatsApp hoy', d.hoy.reclamadas], ['Videos hoy', `${d.videosHoy} / ${d.limiteDia}`],
+    ['Enviados (total)', pe.enviado || 0], ['Generando ahora', d.generando], ['En cola', pe.en_cola || 0],
+    ['En revisión', pe.revision_manual || 0], ['Con error', pe.error || 0], ['Gasto hoy', usd(d.hoy.gasto.reduce((s, g) => s + g.total, 0))],
+    ['Gasto total', usd(d.totalGasto)], ['Costo por video', usd(d.costoPromedio)], ['Tiempo por video', `${Math.round(d.segundosPromedio)} s`],
+  ];
+  $('#contadores').innerHTML = tarj.map(([t, v]) => `<div class="tarjeta"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('#mini-saldos').innerHTML = tablaSaldos(false);
+}
+
+function tablaSaldos(editable) {
+  return `<table><tr><th>Proveedor</th><th>Saldo</th><th>Videos que cubre</th><th>Alcanza</th><th>Recarga al 25/12</th><th>Actualizado</th>${editable ? '<th>Cargar saldo</th>' : ''}</tr>
+  ${datos.saldos.map((s) => `<tr>
+    <td><b>${esc(s.nombre)}</b>${s.automatico ? ' <span class="chico">(automático)</span>' : ''}</td>
+    <td>${s.configurado ? usd(s.saldo) : '<span class="chico">sin cargar</span>'}${s.detalle ? `<br><span class="chico">${esc(s.detalle)}</span>` : ''}</td>
+    <td>${s.configurado && s.videosCubiertos !== null ? s.videosCubiertos : '—'}</td>
+    <td>${s.configurado ? semaforo(s.dias) : '—'}</td>
+    <td>${s.configurado && s.recargaHasta25 ? `<a href="${esc(s.link)}" target="_blank">${usd(s.recargaHasta25)}</a>` : '—'}</td>
+    <td class="chico">${fecha(s.actualizadoEn)}</td>
+    ${editable ? `<td><input type="number" step="0.01" min="0" style="width:100px" id="saldo-${s.proveedor}" placeholder="US$"> <button class="btn sec" onclick="cargar('${s.proveedor}')">Guardar</button></td>` : ''}
+  </tr>`).join('')}</table>`;
+}
+async function cargar(p) {
+  const v = $('#saldo-' + p).value;
+  if (v === '') return;
+  await api('/saldos', { proveedor: p, monto: Number(v) }); refrescar();
+}
+$('#b-actualizar').onclick = async (e) => { e.target.disabled = true; await api('/saldos', { actualizar: true }).catch(() => {}); e.target.disabled = false; refrescar(); };
+$('#b-vpd').onclick = async () => { await api('/videos-dia', { n: Number($('#vpd').value) }); refrescar(); };
+
+function pintarSaldos() {
+  $('#saldos').innerHTML = tablaSaldos(true);
+  if (document.activeElement !== $('#vpd')) $('#vpd').value = datos.videosPorDia;
+  const g = datos.hoy.gasto;
+  $('#gastos').innerHTML = `<p>Total de la campaña: <b>${usd(datos.totalGasto)}</b> · Promedio por video: <b>${usd(datos.costoPromedio)}</b> (lip-sync con ${esc(datos.lipsync)})</p>
+    <p>Hoy: ${g.length ? g.map((x) => `${esc(x.proveedor)} <b>${usd(x.total)}</b>`).join(' · ') : 'sin gastos'}</p>`;
+}
+
+async function pintarRevision() {
+  const cartas = await api('/cartas?estado=revision_manual');
+  $('#lista-rev').innerHTML = cartas.length ? cartas.map((c) => `
+    <div class="revision" id="rev-${c.codigo}">
+      <div><b style="font-size:18px">${esc(c.nombre)}</b> <span class="chico">· ${c.codigo} · ${fecha(c.creada_en)}</span></div>
+      <div class="chico">Motivo: ${esc(c.motivo)}</div>
+      <div class="carta">${esc(c.texto) || '<i>(sin texto)</i>'}${JSON.parse(c.regalos || '[]').length ? `<br>🎁 ${esc(JSON.parse(c.regalos).join(', '))}` : ''}</div>
+      <label class="chico">Lo que va a decir Papá Noel (podés corregirlo):</label>
+      <textarea id="g-${c.codigo}">${esc(c.guion)}</textarea>
+      <div class="fila" style="margin:8px 0 0">
+        <button class="btn verde" onclick="aprobar('${c.codigo}')">✓ Aprobar y generar video</button>
+        <button class="btn sec" onclick="rechazar('${c.codigo}')">✕ Rechazar</button>
+        <span class="chico" id="pal-${c.codigo}"></span>
+      </div>
+    </div>`).join('') : '<div class="caja">No hay cartas esperando revisión 🎄</div>';
+}
+async function aprobar(c) {
+  try { await api(`/cartas/${c}/aprobar`, { guion: $('#g-' + c).value }); refrescar(); } catch (e) { alert(e.message); }
+}
+async function rechazar(c) {
+  if (!confirm('¿Rechazar esta carta? Al padre le llega un aviso de que no se pudo hacer el video.')) return;
+  await api(`/cartas/${c}/rechazar`, {}); refrescar();
+}
+
+let ultimaBusqueda = '';
+async function pintarCartas(forzar) {
+  const qs = new URLSearchParams({ q: $('#buscar').value, estado: $('#filtro').value }).toString();
+  if (!forzar && qs === ultimaBusqueda && $('#tabla').innerHTML) { /* refresco igual: los estados cambian */ }
+  ultimaBusqueda = qs;
+  const cartas = await api('/cartas?' + qs);
+  window._cartas = Object.fromEntries(cartas.map((c) => [c.codigo, c]));
+  $('#tabla').innerHTML = `<tr><th>Código</th><th>Nombre</th><th>Estado</th><th>Carta</th><th>Teléfono</th><th>Creada</th><th>Costo</th></tr>` +
+    cartas.map((c) => `<tr class="click" onclick="abrir('${c.codigo}')"><td><b>${c.codigo}</b></td><td>${esc(c.nombre)}</td><td>${chip(c.estado)}</td>
+      <td class="chico" style="max-width:380px">${esc((c.texto || JSON.parse(c.regalos || '[]').join(', ')).slice(0, 90))}</td>
+      <td class="chico">${esc(c.telefono || '')}</td><td class="chico">${fecha(c.creada_en)}</td><td>${c.costo_estimado ? usd(c.costo_estimado) : ''}</td></tr>`).join('');
+}
+let tBuscar;
+$('#buscar').oninput = () => { clearTimeout(tBuscar); tBuscar = setTimeout(() => pintarCartas(true), 300); };
+$('#filtro').onchange = () => pintarCartas(true);
+
+function abrir(codigo) {
+  const c = window._cartas[codigo];
+  $('#detalle-cuerpo').innerHTML = `
+    <div class="fila" style="justify-content:space-between"><h2 style="margin:0">${esc(c.nombre)} · ${c.codigo}</h2>${chip(c.estado)}</div>
+    ${c.video ? `<video src="/admin/api/video/${c.codigo}" controls playsinline></video>` : ''}
+    <p><b>Carta:</b> ${esc(c.texto) || '<i>(sin texto)</i>'}</p>
+    ${JSON.parse(c.regalos || '[]').length ? `<p><b>Dibujos:</b> ${esc(JSON.parse(c.regalos).join(', '))}</p>` : ''}
+    <p><b>Guion:</b> ${esc(c.guion) || '—'}</p>
+    ${c.motivo ? `<p><b>Motivo:</b> ${esc(c.motivo)}</p>` : ''}
+    ${c.error ? `<p class="mal"><b>Error:</b> ${esc(c.error)}</p>` : ''}
+    <p class="chico">Teléfono: ${esc(c.telefono || '—')} · Creada ${fecha(c.creada_en)} · Enviada ${fecha(c.enviada_en) || '—'} ·
+      Intentos ${c.intentos} · ${c.segundos_generacion ? Math.round(c.segundos_generacion) + ' s' : ''} · ${usd(c.costo_estimado)}</p>
+    <div class="fila">
+      ${c.estado === 'error' ? `<button class="btn" onclick="reintentar('${c.codigo}')">↻ Reintentar</button>` : ''}
+      <button class="btn sec" onclick="$('#detalle').close()">Cerrar</button>
+    </div>`;
+  $('#detalle').showModal();
+}
+async function reintentar(c) { await api(`/cartas/${c}/reintentar`, {}); $('#detalle').close(); refrescar(); }
+
+async function refrescar() {
+  try { datos = await api('/resumen'); } catch { return; }
+  $('#app').classList.remove('oculto'); $('#login').classList.add('oculto');
+  $('#b-ensayo').textContent = datos.ensayo ? '🎬 Ensayo: ACTIVADO' : '🎬 Ensayo: apagado';
+  $('#b-ensayo').className = datos.ensayo ? 'btn' : 'btn sec';
+  $('#b-pausa').textContent = datos.pausa ? '▶ Reanudar videos' : '⏸ Pausar videos';
+  $('#b-pausa').className = datos.pausa ? 'btn verde' : 'btn sec';
+  const rev = datos.porEstado.revision_manual || 0;
+  $('#n-rev').textContent = rev ? `(${rev})` : '';
+  const avisos = [];
+  if (datos.demo) avisos.push(['', 'Modo DEMO: no se usa WhatsApp, el video se muestra en el tótem.']);
+  if (datos.ensayo) avisos.push(['', '🎬 Modo ensayo: las cartas muestran un video de muestra y no gastan crédito. Apagalo para generar videos reales.']);
+  if (datos.pausa) avisos.push(['rojo', `⏸ La generación de videos está en pausa. ${esc(datos.pausaMotivo)}`]);
+  for (const s of datos.saldos) if (s.configurado && s.dias < 2) avisos.push(['rojo', `Saldo bajo en ${esc(s.nombre)}: ${usd(s.saldo)} (${semaforo(s.dias)}). <a href="${esc(s.link)}" target="_blank">Recargar</a>`]);
+  if (rev) avisos.push(['', `Hay ${rev} carta${rev > 1 ? 's' : ''} esperando revisión.`]);
+  $('#avisos').innerHTML = avisos.map(([c, t]) => `<div class="aviso ${c}">${t}</div>`).join('');
+  if (tab === 'resumen') pintarResumen();
+  if (tab === 'saldos') pintarSaldos();
+  if (tab === 'revision' && !document.activeElement?.matches('textarea')) await pintarRevision();
+  if (tab === 'cartas') await pintarCartas();
+}
+refrescar();
+setInterval(() => { if (!$('#detalle').open) refrescar(); }, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "_nota": "Costos en USD. Editá estos valores si cambian los precios. Fuente: páginas de precios de cada proveedor (dic 2026).",
+  "anthropic": { "entrada_por_millon": 0.10, "salida_por_millon": 0.50 },
+  "elevenlabs": { "por_mil_caracteres": 0.10, "tts_por_mil_caracteres_nota": "plan pago por uso; ajustar a tu plan", "stt_por_hora": 0.40 },
+  "fal": {
+    "modelos": {
+      "sync2":      { "endpoint": "fal-ai/sync-lipsync/v2",      "por_minuto": 3.0 },
+      "sync2pro":   { "endpoint": "fal-ai/sync-lipsync/v2/pro",  "por_minuto": 5.0 },
+      "sync3":      { "endpoint": "fal-ai/sync-lipsync/v3",      "por_minuto": 8.0 },
+      "veed":       { "endpoint": "veed/lipsync",                "por_segundo": 0.07 },
+      "latentsync": { "endpoint": "fal-ai/latentsync",           "fijo_hasta_40s": 0.20 },
+      "kling":      { "endpoint": "fal-ai/kling-video/lipsync/audio-to-video", "por_segundo_bloques_5s": 0.014 }
+    }
+  },
+  "whatsapp": { "por_mensaje_servicio": 0.0, "por_plantilla_utilidad": 0.02 },
+  "recarga": {
+    "fal": "https://fal.ai/dashboard/billing",
+    "elevenlabs": "https://elevenlabs.io/app/subscription",
+    "anthropic": "https://console.anthropic.com/settings/billing",
+    "whatsapp": "https://business.facebook.com/billing_hub"
+  }
+}

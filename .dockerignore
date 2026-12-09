@@ -1,0 +1,8 @@
+node_modules
+data
+.env
+.claude
+*.mp3
+/*.mp4
+assets/referencia_shopping.webp
+assets/logo_alta.png
