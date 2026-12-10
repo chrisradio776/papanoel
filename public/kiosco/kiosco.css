@@ -191,3 +191,10 @@ main { position:relative; z-index:1; height:100%; }
 body[data-p="inicio"] .marca { top:auto; bottom:2rem; background:transparent; box-shadow:none; }
 body[data-p="inicio"] .marca img { height:10rem; }
 body[data-p="video"] .marca, body[data-p="envio"] .marca { opacity:0; }
+
+/* Cartel y botón de inicio como imagen (recortados del afiche) */
+.tabla-img { display:block; width:104%; margin-left:-2%; height:auto; filter: drop-shadow(0 1.2rem 1.6rem #0009); position:relative; }
+.boton-img { display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; animation: late 2.4s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.boton-img img { display:block; width:100%; height:auto; filter: drop-shadow(0 1rem 1.4rem #000a); }
+.boton-img:active { transform: scale(.97); }
+@keyframes late { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
