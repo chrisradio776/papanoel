@@ -162,6 +162,18 @@ async function enviar(modo, texto) {
   ir('qr');
 }
 
+// ---------- Video de respuesta ----------
+// iPhone/iPad (Safari) no deja reproducir con sonido si no hubo un toque justo antes:
+// si el navegador lo bloquea, mostramos un botón grande para que lo toquen.
+function reproducir(v) {
+  const boton = $('#tocar-video');
+  boton.hidden = true; v.muted = false;
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { boton.hidden = false; });
+}
+$('#tocar-video').addEventListener('click', () => { const v = $('#video'); $('#tocar-video').hidden = true; v.muted = false; v.play().catch(() => { $('#tocar-video').hidden = false; }); });
+$('#video').addEventListener('click', (e) => { const v = e.currentTarget; if (v.paused) reproducir(v); });
+
 // ---------- Modo DEMO ----------
 function esperarVideo(codigo) {
   ir('esperando');
@@ -175,7 +187,7 @@ function esperarVideo(codigo) {
     if (r.video) {
       clearInterval(sondeo); barra.style.width = '100%';
       const v = $('#video'); v.src = r.video;
-      ir('video'); v.play().catch(() => {});
+      ir('video'); reproducir(v);
       v.onended = () => { timerPantalla = setTimeout(() => ir('inicio'), 20_000); };
     } else if (['revision_manual', 'descartada', 'error'].includes(r.estado)) {
       clearInterval(sondeo);

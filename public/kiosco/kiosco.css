@@ -198,3 +198,11 @@ body[data-p="video"] .marca, body[data-p="envio"] .marca { opacity:0; }
 .boton-img img { display:block; width:100%; height:auto; filter: drop-shadow(0 1rem 1.4rem #000a); }
 .boton-img:active { transform: scale(.97); }
 @keyframes late { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+/* Video de respuesta: botón para tocar cuando el navegador (iPhone) bloquea el autoplay con sonido */
+.marco-video { position:relative; width:100%; display:flex; justify-content:center; }
+.tocar-video { position:absolute; inset:0; margin:auto; width:80%; height:fit-content; padding:3rem 2rem; border:.5rem solid var(--oro); border-radius:2.4rem;
+  background: radial-gradient(circle at 50% 30%, #e0303a, #9e0f19); color:#ffe9a8; font-family:var(--titulo); font-size:4rem; line-height:1.15;
+  box-shadow:0 1.2rem 3rem #000b; display:flex; flex-direction:column; align-items:center; gap:1rem; cursor:pointer; animation: late 2.4s ease-in-out infinite; }
+.tocar-video span { font-size:8rem; line-height:1; }
+.tocar-video[hidden] { display:none; }
