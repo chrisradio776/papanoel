@@ -2,6 +2,7 @@ import { config, costos, hoy, horaLocal } from './config.js';
 import { db, ahora, ajuste } from './db.js';
 import { escuchar } from './cola.js';
 import { enviarMail, escapar } from './mail.js';
+import { espacioDisco, diasVideos } from './videos.js';
 
 /**
  * Control de saldos. Cada proveedor tiene un saldo base (el que informa su API, o el que cargaste a mano en el panel)
@@ -165,7 +166,24 @@ async function mandarResumen() {
       ${saldos.map((e) => `<tr><td>${escapar(e.nombre)}</td><td>${usd(e.saldo)}</td><td>${e.videosCubiertos ?? '—'}</td>
         <td>${Number.isFinite(e.dias) ? e.dias.toFixed(1) : '—'}</td><td>${e.recargaHasta25 ? `<a href="${e.link}">${usd(e.recargaHasta25)}</a>` : '—'}</td></tr>`).join('')}
     </table>
+    ${discoHtml()}
     <p><a href="${config.urlPublica}/admin">Abrir el panel</a></p></div>`);
+}
+
+function discoHtml() {
+  const d = espacioDisco();
+  const libre = d.libreGB == null ? '—' : `${d.libreGB.toFixed(1)} GB libres de ${d.totalGB.toFixed(1)} GB`;
+  const alerta = d.libreGB != null && (d.libreGB < 1 || d.pctLibre < 0.15);
+  return `<h3>Espacio para videos</h3><p${alerta ? ' style="color:#b3121f"' : ''}>${libre} · ${d.archivos} videos guardados (${d.videosGB.toFixed(2)} GB).
+    Se borran solos a los ${diasVideos()} días: si los querés guardar, bajalos desde el panel → Cartas → Descargar videos (ZIP).</p>`;
+}
+
+/** Aviso si el disco del servidor se está llenando (máximo uno cada 6 h). */
+async function revisarDisco() {
+  const d = espacioDisco();
+  if (d.libreGB != null && (d.libreGB < 1 || d.pctLibre < 0.15))
+    await alerta('disco', `💾 Se está llenando el disco de los videos: quedan ${d.libreGB.toFixed(1)} GB`,
+      `<div style="font-family:Arial,sans-serif;font-size:15px">${discoHtml()}<p>Bajá los videos desde el panel y, si hace falta, agrandá el disco (Volume) en Railway.</p></div>`);
 }
 
 export function montar() {
@@ -177,7 +195,7 @@ export function montar() {
     setTimeout(() => { pendiente = false; revisarSaldos().catch((e) => console.error('saldos:', e.message)); }, 5000);
   });
 
-  const cadaHora = () => actualizarReales().then(revisarSaldos).catch((e) => console.error('saldos:', e.message));
+  const cadaHora = () => { actualizarReales().then(revisarSaldos).catch((e) => console.error('saldos:', e.message)); revisarDisco().catch((e) => console.error('disco:', e.message)); };
   cadaHora();
   setInterval(cadaHora, 3600e3);
 

@@ -5,6 +5,7 @@ import { config, RUTAS, costos } from './config.js';
 import { db, ahora, getCarta, actualizarCarta, registrarGasto } from './db.js';
 import { escuchar, encolar } from './cola.js';
 import { enviarMail, escapar } from './mail.js';
+import { diasVideos } from './videos.js';
 
 const API = `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v23.0'}/${config.waPhoneId}`;
 const SIMULADO = !config.waToken || !config.waPhoneId;
@@ -170,7 +171,7 @@ export async function recibir(telefono, texto) {
         if (primeraVez) await enviarTexto(telefono, TXT.bases());
         return;
       }
-      respuesta = 'Ese video ya no está disponible (los borramos a los 30 días).';
+      respuesta = `Ese video ya no está disponible (los borramos a los ${diasVideos()} días).`;
       break;
     default: respuesta = TXT.enCamino(carta.nombre);
   }

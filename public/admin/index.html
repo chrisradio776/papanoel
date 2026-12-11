@@ -101,6 +101,12 @@
         </select>
         <a class="btn sec" href="/admin/api/telefonos.csv">⬇ Teléfonos (CSV)</a>
       </div>
+      <div class="caja fila" id="caja-zip" style="align-items:center">
+        <b>⬇ Descargar videos (ZIP)</b>
+        <select id="dia-zip"></select>
+        <a class="btn" id="b-zip" href="#">Descargar</a>
+        <span class="chico" id="info-disco"></span>
+      </div>
       <div class="caja" style="padding:4px 8px;overflow:auto"><table id="tabla"></table></div>
     </section>
 
@@ -227,7 +233,28 @@ async function rechazar(c) {
 }
 
 let ultimaBusqueda = '';
+async function pintarZip() {
+  const dias = await api('/videos-dias').catch(() => []);
+  const sel = $('#dia-zip'), antes = sel.value;
+  const total = dias.reduce((s, d) => s + d.n, 0);
+  sel.innerHTML = dias.length
+    ? dias.map((d) => `<option value="${d.dia}">${d.dia.split('-').reverse().join('/')} · ${d.n} video${d.n > 1 ? 's' : ''}</option>`).join('') + `<option value="">Todos · ${total} videos</option>`
+    : '<option value="-">No hay videos guardados</option>';
+  if (sel.dataset.listo && [...sel.options].some((o) => o.value === antes)) sel.value = antes;
+  sel.dataset.listo = '1';
+  const d = datos.disco || {};
+  $('#info-disco').textContent = `Se borran solos a los ${datos.diasVideos} días.` +
+    (d.libreGB != null ? ` Disco: ${d.libreGB.toFixed(1)} GB libres de ${d.totalGB.toFixed(1)} GB.` : '');
+}
+$('#b-zip').addEventListener('click', (e) => {
+  e.preventDefault();
+  const v = $('#dia-zip').value;
+  if (v === '-') return;
+  location.href = '/admin/api/videos.zip' + (v ? '?dia=' + v : '');
+});
+
 async function pintarCartas(forzar) {
+  if (!document.activeElement?.matches('#dia-zip')) pintarZip();
   const qs = new URLSearchParams({ q: $('#buscar').value, estado: $('#filtro').value }).toString();
   if (!forzar && qs === ultimaBusqueda && $('#tabla').innerHTML) { /* refresco igual: los estados cambian */ }
   ultimaBusqueda = qs;
@@ -276,6 +303,7 @@ async function refrescar() {
   if (datos.ensayo) avisos.push(['', '🎬 Modo ensayo: las cartas muestran un video de muestra y no gastan crédito. Apagalo para generar videos reales.']);
   if (datos.pausa) avisos.push(['rojo', `⏸ La generación de videos está en pausa. ${esc(datos.pausaMotivo)}`]);
   for (const s of datos.saldos) if (s.configurado && s.dias < 2) avisos.push(['rojo', `Saldo bajo en ${esc(s.nombre)}: ${usd(s.saldo)} (${semaforo(s.dias)}). <a href="${esc(s.link)}" target="_blank">Recargar</a>`]);
+  if (datos.disco?.libreGB != null && (datos.disco.libreGB < 1 || datos.disco.pctLibre < 0.15)) avisos.push(['rojo', `💾 Queda poco espacio para videos: ${datos.disco.libreGB.toFixed(1)} GB. Bajalos desde Cartas → Descargar videos (ZIP).`]);
   if (rev) avisos.push(['', `Hay ${rev} carta${rev > 1 ? 's' : ''} esperando revisión.`]);
   $('#avisos').innerHTML = avisos.map(([c, t]) => `<div class="aviso ${c}">${t}</div>`).join('');
   if (tab === 'resumen') pintarResumen();

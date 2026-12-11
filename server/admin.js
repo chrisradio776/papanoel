@@ -5,6 +5,7 @@ import express from 'express';
 import { config, RUTAS } from './config.js';
 import { db, ajuste, getCarta, actualizarCarta, videosHoy } from './db.js';
 import { emitir, generandoAhora, modoEnsayo } from './cola.js';
+import { espacioDisco, diasConVideos, enviarZip, diasVideos } from './videos.js';
 import { estadoSaldos, cargarSaldo, actualizarReales, resumenDelDia, videosPorDia } from './creditos.js';
 
 const COOKIE = 'pn_admin';
@@ -59,6 +60,7 @@ export function montar(app) {
       porEstado, generando: generandoAhora(), videosHoy: videosHoy(), limiteDia: config.limiteDia,
       videosPorDia: videosPorDia(), totalGasto, costoPromedio: videos.c || 0, segundosPromedio: videos.s || 0,
       hoy: resumenDelDia(), saldos: estadoSaldos(), lipsync: config.lipsyncModelo,
+      disco: espacioDisco(), diasVideos: diasVideos(),
     });
   });
 
@@ -120,6 +122,12 @@ export function montar(app) {
     } catch (e) { res.status(400).json({ error: e.message }); }
   });
   r.post('/videos-dia', (req, res) => { ajuste('videos_dia_estimados', Math.max(1, Number(req.body?.n) || 40)); res.json({ ok: true }); });
+
+  r.get('/videos-dias', (_req, res) => res.json(diasConVideos()));
+  r.get('/videos.zip', async (req, res) => {
+    const dia = /^\d{4}-\d{2}-\d{2}$/.test(req.query.dia || '') ? req.query.dia : null;
+    try { await enviarZip(res, dia); } catch (e) { console.error('zip:', e.message); if (!res.headersSent) res.status(500).json({ error: e.message }); else res.destroy(); }
+  });
 
   r.get('/telefonos.csv', (_req, res) => {
     const filas = db.prepare(`SELECT t.telefono, t.acepto_bases_en, GROUP_CONCAT(DISTINCT c.nombre) nombres, COUNT(c.id) cartas

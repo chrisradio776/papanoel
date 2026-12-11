@@ -6,6 +6,7 @@ import { escribirGuion } from './pipeline/guion.js';
 import { generarVoz } from './pipeline/voz.js';
 import { hacerLipsync } from './pipeline/lipsync.js';
 import { armarVideo } from './pipeline/armado.js';
+import { diasVideos } from './videos.js';
 
 /**
  * Otros módulos (WhatsApp, alertas) escuchan estos eventos:
@@ -149,9 +150,9 @@ export function iniciarCola() {
   setInterval(limpiarViejos, 3600e3);
 }
 
-/** Privacidad: los videos se borran a los 30 días; los temporales, al día. */
+/** Privacidad y espacio: los videos se borran a los DIAS_VIDEOS días (7 por defecto); los temporales, al día. */
 function limpiarViejos() {
-  const limite = new Date(Date.now() - 30 * 864e5).toISOString();
+  const limite = new Date(Date.now() - diasVideos() * 864e5).toISOString();
   for (const c of db.prepare(`SELECT codigo, video FROM cartas WHERE video IS NOT NULL AND video_listo_en < ?`).all(limite)) {
     fs.rmSync(path.join(RUTAS.videos, c.video), { force: true });
     actualizarCarta(c.codigo, { video: null });
