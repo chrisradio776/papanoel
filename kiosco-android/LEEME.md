@@ -11,9 +11,20 @@ App tipo "Fully Kiosk" pero propia y en español.
 - Si se corta internet muestra un aviso y reintenta sola cada 10 segundos.
 - Opcional: recargar cada X minutos, volver al inicio si nadie toca la pantalla, bloquear la app.
 
+## Códigos de pantalla (vidrieras en TV)
+1. En el panel (`/admin` → **📺 Pantallas**) creás un código: nombre + link. Ej: `4821` → "Vidriera Samsung".
+2. En el TV, en la app, escribís el código y "Usar código". Listo.
+3. Si después cambiás el link de ese código en el panel, el TV se actualiza **solo en ~1 minuto**.
+   (Si en el equipo elegís a mano otro link, deja de seguir el código hasta que lo vuelvas a elegir.)
+
 ## Cómo entrar a la configuración
-Tocá **5 veces seguidas la esquina de arriba a la izquierda** → PIN (de fábrica **1234**, cambialo en Opciones).
-La primera vez se abre sola.
+- Pantalla táctil: tocá **5 veces seguidas la esquina de arriba a la izquierda**.
+- TV: apretá **5 veces seguidas Atrás** (o Menú) en el control.
+Después pide el PIN (de fábrica **1234**, cambialo en Opciones). La primera vez se abre sola.
+
+## Página de descargas
+`/descargas` muestra tus APK y páginas con su QR (se cargan desde el panel → Pantallas).
+Para un TV: instalá **Downloader** desde la Play Store del TV y escribí `TU-SERVIDOR/apk`.
 
 ## Cómo instalarla
 1. En GitHub, en la sección **Releases** del repo, entrá a "Kiosco Tótem - última versión" y descargá `KioscoTotem.apk`

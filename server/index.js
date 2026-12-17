@@ -63,7 +63,7 @@ app.get('/', (_req, res) => res.redirect('/kiosco/'));
 app.use(express.static(RUTAS.public));
 
 export { app };
-const modulos = await Promise.allSettled([import('./whatsapp.js'), import('./creditos.js'), import('./admin.js')]);
+const modulos = await Promise.allSettled([import('./whatsapp.js'), import('./creditos.js'), import('./admin.js'), import('./pantallas.js')]);
 for (const m of modulos) if (m.status === 'fulfilled' && m.value.montar) m.value.montar(app);
   else if (m.status === 'rejected' && m.reason.code !== 'ERR_MODULE_NOT_FOUND') console.error(m.reason);
 

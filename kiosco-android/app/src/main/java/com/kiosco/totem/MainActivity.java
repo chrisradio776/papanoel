@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -59,6 +60,11 @@ public class MainActivity extends Activity {
     private long ultimoToque = System.currentTimeMillis();
     private boolean reinicioPorInactividadHecho = false;
     private long ultimaRecarga = System.currentTimeMillis();
+
+    private int teclas = 0;
+    private long primeraTecla = 0;
+    private int vueltasTic = 0;
+    private boolean consultandoCodigo = false;
 
     private PermissionRequest pedidoWebPendiente;
     private AlertDialog dialogoPin;
@@ -183,6 +189,7 @@ public class MainActivity extends Activity {
         h.removeCallbacks(tic);
         h.postDelayed(tic, 30000);
         web.onResume();
+        revisarCodigo();
     }
 
     @Override
@@ -252,8 +259,9 @@ public class MainActivity extends Activity {
         String url = config.urlActual();
         if (url.length() == 0) {
             mostrarAviso("No hay ningún link configurado.\n\n"
-                    + "Tocá " + TOQUES_PARA_ABRIR + " veces seguidas la esquina de arriba a la izquierda "
-                    + "para abrir la configuración.");
+                    + "Para abrir la configuración:\n"
+                    + "• En pantalla táctil: tocá " + TOQUES_PARA_ABRIR + " veces seguidas la esquina de arriba a la izquierda.\n"
+                    + "• En un TV: apretá " + TOQUES_PARA_ABRIR + " veces seguidas el botón Atrás (o Menú) del control.");
             return;
         }
         if (forzar || !url.equals(urlCargada)) {
@@ -300,11 +308,58 @@ public class MainActivity extends Activity {
                 reinicioPorInactividadHecho = true;
                 cargarSiCambio(true);
             }
+            // Cada 1 minuto: si el link de este código cambió en el panel, lo cargamos.
+            vueltasTic++;
+            if (vueltasTic % 2 == 0) revisarCodigo();
             h.postDelayed(this, 30000);
         }
     };
 
+    private void revisarCodigo() {
+        final String codigo = config.codigoActual();
+        if (codigo.length() == 0 || consultandoCodigo || config.servidor().length() == 0) return;
+        consultandoCodigo = true;
+        Codigos.buscar(config.servidor(), codigo, new Codigos.Respuesta() {
+            @Override public void listo(String url, String nombre, String error) {
+                consultandoCodigo = false;
+                // Si falla (sin internet, etc.) seguimos mostrando lo último que había.
+                if (error != null || !codigo.equals(config.codigoActual())) return;
+                if (!url.equals(config.urlActual())) {
+                    config.usarLink(url, nombre, codigo);
+                    cargarSiCambio(true);
+                }
+            }
+        });
+    }
+
     // ---------- Acceso oculto a la configuración ----------
+
+    /** En los TV: 5 veces Atrás o Menú en el control abre el PIN. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent ev) {
+        int k = ev.getKeyCode();
+        if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+            ultimoToque = System.currentTimeMillis();
+            reinicioPorInactividadHecho = false;
+            if ((k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU
+                    || k == KeyEvent.KEYCODE_ESCAPE) && ev.getRepeatCount() == 0) {
+                long ahora = System.currentTimeMillis();
+                if (ahora - primeraTecla > VENTANA_TOQUES_MS) {
+                    primeraTecla = ahora;
+                    teclas = 0;
+                }
+                teclas++;
+                if (teclas >= TOQUES_PARA_ABRIR) {
+                    teclas = 0;
+                    primeraTecla = 0;
+                    pedirPin();
+                    return true;
+                }
+            }
+        }
+        if (k == KeyEvent.KEYCODE_MENU) return true; // que el Menú no haga otra cosa
+        return super.dispatchKeyEvent(ev);
+    }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {

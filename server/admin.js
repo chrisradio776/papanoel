@@ -12,7 +12,7 @@ const COOKIE = 'pn_admin';
 const DURACION = 12 * 3600e3;
 
 const firmar = (venc) => crypto.createHmac('sha256', config.adminPassword).update(String(venc)).digest('hex');
-function sesionValida(req) {
+export function sesionValida(req) {
   const m = (req.headers.cookie || '').match(new RegExp(`${COOKIE}=(\\d+)\\.([a-f0-9]{64})`));
   if (!m || Number(m[1]) < Date.now()) return false;
   const esperado = firmar(m[1]);

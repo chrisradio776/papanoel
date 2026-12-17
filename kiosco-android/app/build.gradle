@@ -10,8 +10,15 @@ android {
         applicationId 'com.kiosco.totem'
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+        // Dirección del servidor de códigos (se puede cambiar en Opciones dentro de la app).
+        def servidor = (project.findProperty('servidorCodigos') ?: '').toString().trim()
+        buildConfigField 'String', 'SERVIDOR', '"' + servidor + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     // Misma firma en todas las compilaciones: así la app se puede actualizar

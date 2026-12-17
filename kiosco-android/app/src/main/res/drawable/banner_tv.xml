@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner de 320x180 para el menú de inicio del TV -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#B3122E" android:pathData="M0,0h320v180h-320z"/>
+    <path android:fillColor="#8A0D23" android:pathData="M0,140h320v40h-320z"/>
+    <!-- pantalla -->
+    <path android:fillColor="#FFFFFF" android:pathData="M40,40h120a6,6 0,0 1,6 6v70a6,6 0,0 1,-6 6h-120a6,6 0,0 1,-6 -6v-70a6,6 0,0 1,6 -6z"/>
+    <path android:fillColor="#2F7A3A" android:pathData="M44,46h112v64h-112z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M90,122h20v10h-20z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M76,132h48v5h-48z"/>
+    <!-- "rayas" de texto -->
+    <path android:fillColor="#FFFFFF" android:pathData="M190,58h96v16h-96z"/>
+    <path android:fillColor="#F2C4CC" android:pathData="M190,84h74v10h-74z"/>
+    <path android:fillColor="#F2C4CC" android:pathData="M190,102h86v10h-86z"/>
+</vector>

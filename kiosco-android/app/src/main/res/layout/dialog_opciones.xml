@@ -65,6 +65,19 @@
             android:inputType="numberPassword"
             android:singleLine="true" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Servidor de códigos (dirección de tu página):" />
+        <EditText
+            android:id="@+id/editServidor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://tu-servidor.com"
+            android:inputType="textUri"
+            android:singleLine="true" />
+
         <Button
             android:id="@+id/btnInicio"
             android:layout_width="match_parent"

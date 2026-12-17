@@ -36,7 +36,8 @@ public class AjustesActivity extends Activity {
 
     private Config config;
     private TextView txtActual, txtVacio, txtTituloHistorial;
-    private EditText editUrl, editNombre, editBuscar;
+    private EditText editUrl, editNombre, editBuscar, editCodigo;
+    private Button btnCodigo;
     private Adaptador adaptador;
     private final List<Config.Link> visibles = new ArrayList<>();
     private final SimpleDateFormat formato =
@@ -54,6 +55,8 @@ public class AjustesActivity extends Activity {
         editUrl = (EditText) findViewById(R.id.editUrl);
         editNombre = (EditText) findViewById(R.id.editNombre);
         editBuscar = (EditText) findViewById(R.id.editBuscar);
+        editCodigo = (EditText) findViewById(R.id.editCodigo);
+        btnCodigo = (Button) findViewById(R.id.btnCodigo);
         ListView lista = (ListView) findViewById(R.id.lista);
 
         adaptador = new Adaptador();
@@ -64,6 +67,15 @@ public class AjustesActivity extends Activity {
             }
         });
 
+        btnCodigo.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { usarCodigo(); }
+        });
+        editCodigo.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                if (actionId == EditorInfo.IME_ACTION_DONE) { usarCodigo(); return true; }
+                return false;
+            }
+        });
         findViewById(R.id.btnMostrar).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { guardarYMostrar(); }
         });
@@ -89,13 +101,54 @@ public class AjustesActivity extends Activity {
         });
 
         refrescar();
+        // Primera vez (o en un TV): el cursor arranca en el código.
+        if (config.urlActual().length() == 0) editCodigo.requestFocus();
+        else findViewById(R.id.btnVolver).requestFocus();
+    }
+
+    private void usarCodigo() {
+        final String codigo = editCodigo.getText().toString().replaceAll("\\D", "");
+        if (codigo.length() < 3) {
+            Toast.makeText(this, "Escribí el código de la pantalla", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (config.servidor().length() == 0) {
+            Toast.makeText(this, "Primero poné la dirección del servidor en Opciones", Toast.LENGTH_LONG).show();
+            abrirOpciones();
+            return;
+        }
+        btnCodigo.setEnabled(false);
+        btnCodigo.setText("Buscando…");
+        Codigos.buscar(config.servidor(), codigo, new Codigos.Respuesta() {
+            @Override public void listo(String url, String nombre, String error) {
+                btnCodigo.setEnabled(true);
+                btnCodigo.setText("Usar código");
+                if (error != null) {
+                    new AlertDialog.Builder(AjustesActivity.this)
+                            .setTitle("Código " + codigo)
+                            .setMessage(error)
+                            .setPositiveButton("Entendido", null)
+                            .show();
+                    return;
+                }
+                config.usarLink(url, nombre, codigo);
+                editCodigo.setText("");
+                Toast.makeText(AjustesActivity.this, "Código " + codigo + ": " + nombre, Toast.LENGTH_LONG).show();
+                volverAlTotem(true);
+            }
+        });
     }
 
     private void refrescar() {
         String actual = config.urlActual();
-        String nombreActual = "";
+        String nombreActual = config.codigoActual().length() > 0
+                ? "Código " + config.codigoActual() + " (se actualiza solo)" : "";
         List<Config.Link> todos = config.historial();
-        for (Config.Link l : todos) if (l.url.equals(actual)) nombreActual = l.nombre;
+        for (Config.Link l : todos) {
+            if (l.url.equals(actual) && l.nombre.length() > 0) {
+                nombreActual = nombreActual.length() > 0 ? l.nombre + " · " + nombreActual : l.nombre;
+            }
+        }
         if (actual.length() == 0) {
             txtActual.setText("(ningún link todavía)");
         } else if (nombreActual.length() > 0) {
@@ -131,7 +184,7 @@ public class AjustesActivity extends Activity {
             Toast.makeText(this, "Escribí un link válido", Toast.LENGTH_SHORT).show();
             return;
         }
-        config.usarLink(url, editNombre.getText().toString());
+        config.usarLink(url, editNombre.getText().toString(), "");
         editUrl.setText("");
         editNombre.setText("");
         Toast.makeText(this, "Link guardado. Mostrando en el tótem…", Toast.LENGTH_SHORT).show();
@@ -211,6 +264,8 @@ public class AjustesActivity extends Activity {
         final EditText editRecarga = (EditText) v.findViewById(R.id.editRecarga);
         final EditText editInactividad = (EditText) v.findViewById(R.id.editInactividad);
         final EditText editPin = (EditText) v.findViewById(R.id.editPin);
+        final EditText editServidor = (EditText) v.findViewById(R.id.editServidor);
+        editServidor.setText(config.servidor());
 
         chkBloquear.setChecked(config.bloquear());
         chkArranque.setChecked(config.arranque());
@@ -252,6 +307,7 @@ public class AjustesActivity extends Activity {
                         config.setAtrasNavega(chkAtras.isChecked());
                         config.setRecargaMin(numero(editRecarga));
                         config.setInactividadMin(numero(editInactividad));
+                        config.setServidor(editServidor.getText().toString());
                         if (!chkBloquear.isChecked()) soltarBloqueo();
                         Toast.makeText(AjustesActivity.this, "Opciones guardadas", Toast.LENGTH_SHORT).show();
                     }
@@ -355,7 +411,8 @@ public class AjustesActivity extends Activity {
             String n = l.nombre.length() > 0 ? l.nombre : "(sin nombre)";
             nombre.setText(esActual ? "● " + n + "  — EN PANTALLA" : n);
             url.setText(l.url);
-            fecha.setText("Último uso: " + formato.format(new Date(l.ultimoUso))
+            String cod = l.codigo != null && l.codigo.length() > 0 ? "Código " + l.codigo + "  ·  " : "";
+            fecha.setText(cod + "Último uso: " + formato.format(new Date(l.ultimoUso))
                     + "  ·  usado " + l.usos + (l.usos == 1 ? " vez" : " veces"));
             return v;
         }

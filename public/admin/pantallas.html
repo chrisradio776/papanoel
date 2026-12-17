@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pantallas y descargas · Panel</title>
+<style>
+  :root { --rojo:#b3121f; --rojo2:#8c0d17; --oro:#d9a441; --crema:#fbf5ea; --tinta:#2b1d14; --gris:#7a6a5c; --verde:#1f5a3a; --borde:#e8dcc8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, sans-serif; background:var(--crema); color:var(--tinta); }
+  header { background:linear-gradient(90deg,var(--rojo2),var(--rojo)); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-bottom:4px solid var(--oro); }
+  header h1 { font-size:22px; margin:0; flex:1; }
+  header a { color:#fff; }
+  main { padding:18px 22px 60px; max-width:1200px; }
+  .caja { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:16px; margin-bottom:18px; }
+  h2 { margin:4px 0 10px; font-size:20px; }
+  .ayuda { color:var(--gris); margin:0 0 12px; font-size:14px; }
+  form.fila { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  input, select { font:inherit; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; }
+  input.largo { flex:1; min-width:220px; }
+  .btn { background:var(--verde); color:#fff; border:0; padding:9px 16px; border-radius:8px; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn.sec { background:#fff; color:var(--tinta); border:1px solid var(--borde); }
+  .btn.mal { background:var(--rojo); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--borde); vertical-align:middle; }
+  td.codigo { font-size:26px; font-weight:800; letter-spacing:2px; color:var(--rojo); white-space:nowrap; }
+  td.url { word-break:break-all; max-width:380px; }
+  td input { width:100%; }
+  .gris { color:var(--gris); font-size:12px; }
+  .oculto { display:none !important; }
+  #login { max-width:340px; margin:80px auto; text-align:center; }
+  #login input { width:100%; margin-bottom:10px; }
+  .error { color:var(--rojo); }
+</style>
+</head>
+<body>
+
+<div id="login" class="caja oculto">
+  <h2>Panel · Pantallas</h2>
+  <form id="f-login"><input type="password" id="pass" placeholder="Contraseña del panel" autofocus>
+  <button class="btn" style="width:100%">Entrar</button></form>
+  <p id="login-error" class="error"></p>
+</div>
+
+<div id="app" class="oculto">
+<header>
+  <h1>📺 Pantallas y descargas</h1>
+  <a href="/admin">← Volver al panel de Papá Noel</a>
+  <a href="/descargas" target="_blank">Ver página de descargas ↗</a>
+</header>
+<main>
+  <section class="caja">
+    <h2>Pantallas (TV de vidriera, tablets, tótems)</h2>
+    <p class="ayuda">En la app <b>Kiosco Tótem</b> se escribe el <b>código</b> y el equipo muestra el link.
+      Si acá cambiás el link de un código, todos los equipos que lo usan se actualizan solos en alrededor de 1 minuto.</p>
+    <form class="fila" id="f-pantalla">
+      <input id="p-nombre" placeholder="Nombre (ej: Vidriera Samsung 55&quot;)" required>
+      <input id="p-url" class="largo" placeholder="Link de la página" required>
+      <input id="p-codigo" placeholder="Código (vacío = al azar)" inputmode="numeric" style="width:180px">
+      <button class="btn">+ Crear código</button>
+    </form>
+    <p id="p-error" class="error"></p>
+    <table id="t-pantallas"></table>
+  </section>
+
+  <section class="caja">
+    <h2>Página de descargas (<a href="/descargas" target="_blank">/descargas</a>)</h2>
+    <p class="ayuda">Todo lo que pongas acá aparece en la página pública de descargas, con su QR.
+      Para instalar la app en un TV con <b>Downloader</b>, usá el link corto: <b id="corto"></b></p>
+    <form class="fila" id="f-descarga">
+      <input type="hidden" id="d-id">
+      <input id="d-nombre" placeholder="Nombre" required>
+      <input id="d-url" class="largo" placeholder="Link (APK o página)" required>
+      <select id="d-tipo"><option value="apk">App (APK)</option><option value="link">Página</option></select>
+      <input id="d-desc" class="largo" placeholder="Descripción (opcional)">
+      <input id="d-orden" type="number" placeholder="Orden" style="width:90px">
+      <button class="btn" id="d-boton">+ Agregar</button>
+      <button type="button" class="btn sec oculto" id="d-cancelar">Cancelar</button>
+    </form>
+    <p id="d-error" class="error"></p>
+    <table id="t-descargas"></table>
+  </section>
+</main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fecha = (iso) => iso ? new Date(iso).toLocaleString('es-AR', { dateStyle:'short', timeStyle:'short' }) : 'nunca';
+let datos = { pantallas: [], descargas: [] };
+
+async function api(ruta, cuerpo) {
+  const r = await fetch('/admin/pantallas-api' + ruta, cuerpo === undefined ? {} :
+    { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { mostrarLogin(); throw new Error('Sesión vencida'); }
+  if (!r.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+
+function mostrarLogin() { $('#app').classList.add('oculto'); $('#login').classList.remove('oculto'); }
+
+$('#f-login').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/admin/api/login', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ password: $('#pass').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('#login-error').textContent = j.error || 'Error'; return; }
+  $('#login').classList.add('oculto'); cargar();
+};
+
+async function cargar() {
+  try { datos = await api('/'); } catch { return; }
+  $('#app').classList.remove('oculto');
+  $('#corto').textContent = datos.urlPublica + '/apk';
+  pintar();
+}
+
+function pintar() {
+  $('#t-pantallas').innerHTML = datos.pantallas.length === 0
+    ? '<tr><td class="gris">Todavía no hay pantallas. Creá la primera arriba.</td></tr>'
+    : '<tr><th>Código</th><th>Nombre</th><th>Link que muestra</th><th>Última conexión</th><th></th></tr>' +
+      datos.pantallas.map((p) => `<tr data-c="${esc(p.codigo)}">
+        <td class="codigo">${esc(p.codigo)}</td>
+        <td><input class="e-nombre" value="${esc(p.nombre)}"></td>
+        <td class="url"><input class="e-url" value="${esc(p.url)}"><div class="gris">cambiado: ${fecha(p.actualizada_en)}</div></td>
+        <td class="gris">${fecha(p.visto_en)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn" onclick="guardarPantalla('${esc(p.codigo)}')">Guardar</button>
+          <a class="btn sec" href="${esc(p.url)}" target="_blank">Ver</a>
+          <button class="btn mal" onclick="borrarPantalla('${esc(p.codigo)}')">Borrar</button>
+        </td></tr>`).join('');
+
+  $('#t-descargas').innerHTML = datos.descargas.length === 0
+    ? '<tr><td class="gris">No hay descargas.</td></tr>'
+    : '<tr><th>QR</th><th>Nombre</th><th>Tipo</th><th>Link</th><th>Orden</th><th></th></tr>' +
+      datos.descargas.map((d) => `<tr>
+        <td><img src="/admin/pantallas-api/qr?u=${encodeURIComponent(d.url)}" width="70" height="70" alt=""></td>
+        <td><b>${esc(d.nombre)}</b><div class="gris">${esc(d.descripcion)}</div></td>
+        <td>${d.tipo === 'apk' ? 'App' : 'Página'}</td>
+        <td class="url">${esc(d.url)}</td>
+        <td>${d.orden}</td>
+        <td style="white-space:nowrap">
+          <button class="btn sec" onclick="editarDescarga(${d.id})">Editar</button>
+          <button class="btn mal" onclick="borrarDescarga(${d.id})">Borrar</button>
+        </td></tr>`).join('');
+}
+
+$('#f-pantalla').onsubmit = async (e) => {
+  e.preventDefault(); $('#p-error').textContent = '';
+  try {
+    const { codigo } = await api('/pantallas', { nombre: $('#p-nombre').value, url: $('#p-url').value, codigo: $('#p-codigo').value });
+    $('#f-pantalla').reset(); await cargar();
+    alert('Código creado: ' + codigo + '\n\nEscribilo en la app Kiosco Tótem del equipo.');
+  } catch (err) { $('#p-error').textContent = err.message; }
+};
+
+async function guardarPantalla(codigo) {
+  const fila = document.querySelector(`tr[data-c="${codigo}"]`);
+  try {
+    await api('/pantallas/' + codigo, { nombre: fila.querySelector('.e-nombre').value, url: fila.querySelector('.e-url').value });
+    await cargar();
+  } catch (err) { alert(err.message); }
+}
+
+async function borrarPantalla(codigo) {
+  if (!confirm('¿Borrar el código ' + codigo + '? Los equipos que lo usan siguen mostrando el último link.')) return;
+  await api('/pantallas/' + codigo + '/borrar', {}); await cargar();
+}
+
+function limpiarDescarga() {
+  $('#f-descarga').reset(); $('#d-id').value = '';
+  $('#d-boton').textContent = '+ Agregar'; $('#d-cancelar').classList.add('oculto');
+}
+$('#d-cancelar').onclick = limpiarDescarga;
+
+function editarDescarga(id) {
+  const d = datos.descargas.find((x) => x.id === id);
+  $('#d-id').value = d.id; $('#d-nombre').value = d.nombre; $('#d-url').value = d.url;
+  $('#d-tipo').value = d.tipo; $('#d-desc').value = d.descripcion; $('#d-orden').value = d.orden;
+  $('#d-boton').textContent = 'Guardar cambios'; $('#d-cancelar').classList.remove('oculto');
+  $('#d-nombre').focus();
+}
+
+$('#f-descarga').onsubmit = async (e) => {
+  e.preventDefault(); $('#d-error').textContent = '';
+  try {
+    await api('/descargas', { id: $('#d-id').value || undefined, nombre: $('#d-nombre').value, url: $('#d-url').value,
+      tipo: $('#d-tipo').value, descripcion: $('#d-desc').value, orden: $('#d-orden').value });
+    limpiarDescarga(); await cargar();
+  } catch (err) { $('#d-error').textContent = err.message; }
+};
+
+async function borrarDescarga(id) {
+  if (!confirm('¿Borrar esta descarga de la página?')) return;
+  await api('/descargas/' + id + '/borrar', {}); await cargar();
+}
+
+cargar();
+</script>
+</body>
+</html>
