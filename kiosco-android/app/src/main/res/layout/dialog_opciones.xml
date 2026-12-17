@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <CheckBox
+            android:id="@+id/chkBloquear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bloquear la app (fijar pantalla: no se puede salir con los botones del equipo)" />
+        <CheckBox
+            android:id="@+id/chkArranque"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Abrir sola al encender el equipo" />
+        <CheckBox
+            android:id="@+id/chkPantalla"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mantener la pantalla siempre encendida" />
+        <CheckBox
+            android:id="@+id/chkAtras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="El botón Atrás vuelve a la página anterior" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Recargar la página cada (minutos, 0 = nunca):" />
+        <EditText
+            android:id="@+id/editRecarga"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:singleLine="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Volver al inicio del link si nadie toca la pantalla durante (minutos, 0 = nunca):" />
+        <EditText
+            android:id="@+id/editInactividad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:singleLine="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="PIN para entrar a la configuración:" />
+        <EditText
+            android:id="@+id/editPin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberPassword"
+            android:singleLine="true" />
+
+        <Button
+            android:id="@+id/btnInicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Usar como pantalla de inicio del equipo" />
+        <Button
+            android:id="@+id/btnPermisos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dar permisos (micrófono, cámara, abrir sola)" />
+        <Button
+            android:id="@+id/btnBorrarTodo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Borrar todo el historial" />
+        <Button
+            android:id="@+id/btnSalir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Salir de la app" />
+    </LinearLayout>
+</ScrollView>

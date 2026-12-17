@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#B3122E</item>
+        <item name="android:colorPrimaryDark">#8A0D23</item>
+        <item name="android:colorAccent">#2F7A3A</item>
+    </style>
+    <style name="Tema.Pantalla" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#2F7A3A</item>
+    </style>
+</resources>

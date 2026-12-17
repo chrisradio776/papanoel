@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.kiosco.totem'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.kiosco.totem'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Misma firma en todas las compilaciones: así la app se puede actualizar
+    // sin desinstalar (y sin perder el historial de links).
+    signingConfigs {
+        kiosco {
+            storeFile file('kiosco.jks')
+            storePassword 'kiosco123'
+            keyAlias 'kiosco'
+            keyPassword 'kiosco123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.kiosco
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.kiosco
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
